@@ -300,3 +300,7 @@ Use this when your goal is to improve verified capacity and reliability under in
 5. Obtain explicit approval for deployments, destructive operations, Git pushes, public-contract changes, external costs and production load tests.
 
 For installation, updates, permissions and troubleshooting see the [repository README](README.md).
+
+## Stack-specific ready-to-copy examples
+
+See [the stack index](be-delusional/references/STACK-INDEX.md) for 13 application frameworks and 9 server stacks with dedicated `plan`, `execute`, and `full` commands. This section complements all previously supplied examples rather than replacing them.

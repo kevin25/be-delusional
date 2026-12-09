@@ -21,6 +21,7 @@
 - [Quick start](#quick-start)
 - [Execution modes](#execution-modes)
 - [Ready-to-copy examples](#ready-to-copy-examples)
+- [Stack-aware e-commerce and server guides](#stack-aware-e-commerce-and-server-guides-v3)
 - [Six engineering modules](#six-engineering-modules)
 - [How the skill works](#how-the-skill-works)
 - [Safe use and approval boundaries](#safe-use-and-approval-boundaries)
@@ -357,6 +358,17 @@ These supplement—not replace—the original 13 ready-to-copy examples above. U
 ```
 
 For additional module-specific `plan` and `execute` prompts, see [READY-TO-COPY-EXAMPLES.md](READY-TO-COPY-EXAMPLES.md).
+
+## Stack-aware e-commerce and server guides (v3)
+
+This release automatically detects repository technologies and loads only applicable reference guides. You can browse the complete [stack index](be-delusional/references/STACK-INDEX.md) for the 13 application stacks and 9 server/infrastructure stacks.
+
+**Priority guides:**
+- [WooCommerce / PHP / MySQL–MariaDB](be-delusional/references/ECOMMERCE-STACKS/01-woocommerce-php-mariadb.md) with [Nginx / PHP-FPM / MariaDB / Redis](be-delusional/references/SERVER-STACKS/01-nginx-php-fpm-mariadb-redis.md).
+- [Next.js / Node.js / PostgreSQL](be-delusional/references/ECOMMERCE-STACKS/02-nextjs-node-postgres.md) with [Nginx / Node.js / PostgreSQL](be-delusional/references/SERVER-STACKS/02-nginx-node-postgres.md) if that infrastructure is deployed.
+- [Rust / Tokio / Axum–Actix](be-delusional/references/ECOMMERCE-STACKS/03-rust-commerce.md) with [Nginx / Rust / PostgreSQL](be-delusional/references/SERVER-STACKS/03-nginx-rust-postgres.md) when relevant.
+
+Each stack guide includes independent `plan`, `execute`, and `full` examples. The existing original examples and all six engineering modules remain included. A stack guide is not authority to modify production, load test public services, or assume undeployed components.
 
 ## Six engineering modules
 
