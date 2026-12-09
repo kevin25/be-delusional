@@ -1,129 +1,79 @@
 # Be Delusional v2 — Extreme Software Engineering Optimization for Claude Code
 
-> Think bigger than incremental refactors. Set ambitious targets, protect what must never break, and demand evidence that the result is better.
+> Make ambitious engineering improvements without breaking existing behavior. Measure results instead of guessing.
 
-**Be Delusional** is a reusable [Claude Code skill](https://docs.anthropic.com/en/docs/claude-code/skills) that turns everyday engineering requests into evidence-driven optimization work. It combines six engineering disciplines in one workflow: performance, simplification, historical bug regression testing, invariant verification, security/reliability, and scalability.
+**Be Delusional** is a reusable Claude Code skill combining six engineering modules: extreme performance, radical simplification, historical bug regression testing, invariants, security/reliability and scalability.
 
 **Repository:** https://github.com/kevin25/be-delusional  
-**Skill location:** [`be-delusional/SKILL.md`](be-delusional/SKILL.md)  
-**Supported modes:** `plan`, `execute`, `full`  
-**Platforms:** macOS, Linux, Windows (PowerShell example below; Claude Code installation required).
+**Skill:** [be-delusional/SKILL.md](be-delusional/SKILL.md)  
+**Modes:** `plan`, `execute`, `full`  
+**Platforms:** macOS, Linux, Windows (Claude Code required).
 
 > [!IMPORTANT]
-> “100× faster”, “50% smaller”, and “100× scale” are **stretch goals, not promises**. Claude should measure existing behavior, preserve correctness, and report verified results and limitations.
+> 100× faster, 50% less unnecessary code and 100× higher sustainable workload are ambitious **stretch targets, not guarantees**. Claude must preserve correctness, security and compatibility and report measured evidence.
 
-## Table of contents
+## Contents
 
-- [Prerequisites](#prerequisites)
-- [Quick installation](#quick-installation)
-- [Other installation options](#other-installation-options)
-- [Verify installation](#verify-installation)
-- [Quick start](#quick-start)
-- [Execution modes](#execution-modes)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Verify](#verify)
+- [Usage and modes](#usage-and-modes)
 - [Ready-to-copy examples](#ready-to-copy-examples)
 - [Six engineering modules](#six-engineering-modules)
-- [How the skill works](#how-the-skill-works)
-- [Safe use and approval boundaries](#safe-use-and-approval-boundaries)
-- [Updating and uninstalling](#updating-and-uninstalling)
+- [Engineering workflow](#engineering-workflow)
+- [Permissions and safety](#permissions-and-safety)
+- [Update or uninstall](#update-or-uninstall)
 - [Troubleshooting](#troubleshooting)
-- [Repository layout](#repository-layout)
-- [Limitations](#limitations)
+- [File structure](#file-structure)
 
-## Prerequisites
+## Requirements
 
-- [Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview) installed and authenticated.
-- [Git](https://git-scm.com/downloads) for the clone-based installation, or download the repository ZIP from GitHub.
-- Access to the source-code project you want Claude to inspect.
-- Permission to run the project's test/build tools if using `execute` or `full`.
+- [Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview), installed and signed in.
+- Git or a ZIP download for installation.
+- A codebase Claude Code can access, and appropriate build/test tools for execution.
 
-The skill consists of Markdown instructions; it does not install a binary, require an API key of its own, or grant Claude additional system permissions. Benchmarking, builds, fuzzing, and load testing may need your project's existing toolchain.
+The skill is Markdown instructions—not an executable optimizer—and grants no extra permissions.
 
-## Quick installation
+## Installation
 
-### macOS / Linux — global installation (recommended)
+### macOS / Linux — global (recommended)
 
-This makes `/be-delusional` available in **all Claude Code projects** for your OS user.
-
-Open Terminal and paste:
+From Terminal, run:
 
 ```bash
-# 1. Download the skill repository.
 git clone https://github.com/kevin25/be-delusional.git
-
-# 2. Create the global Claude Code skills directory.
-mkdir -p ~/.claude/skills
-
-# 3. Back up any existing installation.
-if [ -d ~/.claude/skills/be-delusional ]; then
-  cp -R ~/.claude/skills/be-delusional \
-    "$HOME/.claude/skills/be-delusional-backup-$(date +%Y%m%d-%H%M%S)"
-fi
-
-# 4. Copy the skill folder AND its references.
-cp -R be-delusional/be-delusional ~/.claude/skills/
-
-# 5. Verify that the entry point is installed.
-ls -l ~/.claude/skills/be-delusional/SKILL.md
-```
-
-**Important:** The repeated `be-delusional/be-delusional` path is intentional: the first is the cloned **repository**, and the second is the **skill folder** within it. The expected final path is `~/.claude/skills/be-delusional/SKILL.md`, with a sibling `references/` directory.
-
-If you are already inside the repository directory, the copy command becomes:
-
-```bash
-cp -R ./be-delusional ~/.claude/skills/
-```
-
-### macOS / Linux — one command for a fresh or updated install
-
-The following commands create a temporary checkout and **replace** the installed skill after backing up any existing version. Review the repository before installing external skills.
-
-```bash
-TMP_DIR="$(mktemp -d)"
-git clone --depth 1 https://github.com/kevin25/be-delusional.git "$TMP_DIR/repo"
 mkdir -p "$HOME/.claude/skills"
 if [ -d "$HOME/.claude/skills/be-delusional" ]; then
   mv "$HOME/.claude/skills/be-delusional" \
     "$HOME/.claude/skills/be-delusional-backup-$(date +%Y%m%d-%H%M%S)"
 fi
-cp -R "$TMP_DIR/repo/be-delusional" "$HOME/.claude/skills/be-delusional"
-rm -rf "$TMP_DIR"
+cp -R be-delusional/be-delusional "$HOME/.claude/skills/"
 ls "$HOME/.claude/skills/be-delusional/SKILL.md"
 ```
 
-> This snippet deletes only the temporary directory it creates, not your project repository. The backup is retained.
+The repeated `be-delusional/be-delusional` is intentional: first is the cloned repository, second the installable skill folder. Copy the **whole** skill folder, including `references/`.
 
-## Other installation options
+### Install only in a project
 
-### Install for one project only (macOS / Linux)
-
-Choose this when you want the skill accessible only while working in a particular repository.
+From your target project's root:
 
 ```bash
-# Run from your target project's root directory.
 mkdir -p .claude/skills
-
 git clone --depth 1 https://github.com/kevin25/be-delusional.git /tmp/be-delusional-install
+# Back up an old project-level skill if present.
+if [ -d .claude/skills/be-delusional ]; then
+  mv .claude/skills/be-delusional \
+    ".claude/skills/be-delusional-backup-$(date +%Y%m%d-%H%M%S)"
+fi
 cp -R /tmp/be-delusional-install/be-delusional .claude/skills/
 rm -rf /tmp/be-delusional-install
-
-ls .claude/skills/be-delusional/SKILL.md
 ```
 
-If a project-scoped copy already exists, back it up before copying or use the global installation instead. Add `.claude/skills/be-delusional/` to your Git repository only if you intend to share the skill with your team.
+### Install without Git
 
-### Download the ZIP (no Git required)
+Visit [the repository](https://github.com/kevin25/be-delusional), select **Code → Download ZIP**, extract it, then copy the *inner* `be-delusional` directory (containing `SKILL.md` and `references/`) into `~/.claude/skills/` or your project's `.claude/skills/` directory. Restart Claude Code if necessary.
 
-1. Open [github.com/kevin25/be-delusional](https://github.com/kevin25/be-delusional).
-2. Click **Code → Download ZIP**.
-3. Extract the archive.
-4. Inside the extracted folder, locate `be-delusional/SKILL.md` and `be-delusional/references/`.
-5. Copy that **inner `be-delusional` folder**, not the entire outer ZIP folder, into `~/.claude/skills/` (global) or `<your-project>/.claude/skills/` (project-only).
-6. Restart or reopen Claude Code if the command is not listed.
-
-### Windows — PowerShell global installation
-
-Run in PowerShell with Git installed:
+### Windows PowerShell — global
 
 ```powershell
 git clone https://github.com/kevin25/be-delusional.git
@@ -131,210 +81,141 @@ $skills = Join-Path $HOME '.claude\skills'
 New-Item -ItemType Directory -Force -Path $skills | Out-Null
 $destination = Join-Path $skills 'be-delusional'
 if (Test-Path $destination) {
-    $backup = Join-Path $skills ("be-delusional-backup-" + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+    $backup = Join-Path $skills ('be-delusional-backup-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
     Move-Item -Path $destination -Destination $backup
 }
 Copy-Item -Recurse -Path '.\be-delusional\be-delusional' -Destination $destination
 Test-Path (Join-Path $destination 'SKILL.md')
 ```
 
-The last line should return `True`.
+The last command should return `True`.
 
-## Verify installation
-
-Check the entry point and references:
+## Verify
 
 ```bash
-test -f ~/.claude/skills/be-delusional/SKILL.md && echo 'SKILL.md found'
-test -f ~/.claude/skills/be-delusional/references/07-master-prompt.md && echo 'Master framework found'
+test -f ~/.claude/skills/be-delusional/SKILL.md && echo 'Skill installed'
+test -f ~/.claude/skills/be-delusional/references/07-master-prompt.md && echo 'References installed'
 ```
 
-Then open Claude Code in your project, type `/be-delusional`, and check that the command is available. Test the non-mutating mode first:
-
-```text
-/be-delusional plan optimize this project without changing code
-```
-
-Expected behavior: Claude inspects available context, identifies measurable opportunities, produces a rewritten engineering prompt and verification plan, **then stops** without editing files. It may request permission to read local files under your configured Claude Code permissions.
-
-## Quick start
-
-```text
-/be-delusional plan make this application faster
-/be-delusional execute reduce unnecessary memory allocations
-/be-delusional full
-/be-delusional full focus on the Rust backend
-```
-
-**Where to run it:** Open Claude Code from your target project's root folder, e.g.:
+Launch Claude Code from the root of the **project you want to improve**:
 
 ```bash
 cd /path/to/your/project
 claude
 ```
 
-Replace `/path/to/your/project` with your real local checkout. The skill does not automatically clone or open the codebase you want optimized.
-
-## Execution modes
-
-| Mode | What Claude does | Writes code? | Best for |
-| --- | --- | --- | --- |
-| `plan [objective]` | Read-only analysis; ambitious rewritten prompt, prioritized plan, measurable proof bar | **No** | Exploration, high-risk systems, scoping work |
-| `execute [objective]` | Perform scoped analysis, edits, tests, benchmarks and report results | **Yes**, within permission/scope | Targeted improvements |
-| `full [optional scope]` | Apply the entire engineering framework and evaluate all six modules | **Yes**, within permission/scope | Repository-wide audit and optimization |
-| No recognized mode | Defaults to `plan` using the text as the objective | **No** | Safe ad hoc requests |
-
-**Examples:**
+Then invoke this read-only test inside Claude Code:
 
 ```text
-/be-delusional plan improve WooCommerce checkout latency
-/be-delusional execute eliminate duplicate database queries in checkout
-/be-delusional full audit the whole repository
-/be-delusional improve Rust startup time
+/be-delusional plan evaluate optimization opportunities without changing code
 ```
 
-In the final example, `improve Rust startup time` is interpreted as a **plan**, not permission to change code. In `execute`, supply a concrete objective; if one is missing, the skill asks for it.
+## Usage and modes
+
+| Mode | Behavior | Changes code? |
+| --- | --- | --- |
+| `plan [objective]` | Read-only analysis, ambitious rewritten prompt, proof bar, approval boundaries | No |
+| `execute [objective]` | Implement and verify **the specified scoped objective** | Yes, when authorized |
+| `full [scope]` | Evaluate and apply all six modules, with verifiable reports | Yes, when authorized |
+| No explicit mode | Defaults to `plan` | No |
+
+Quick start:
+
+```text
+/be-delusional plan make checkout faster
+/be-delusional execute reduce memory allocations
+/be-delusional full
+/be-delusional full focus on the Rust backend
+```
 
 ## Ready-to-copy examples
 
-### 1. Rust application optimization
+Every engineering module below now has **both a `plan` example and an `execute` example**. Scalability also has separate e-commerce and Rust backend examples. The complete, copyable commands are in [**READY-TO-COPY-EXAMPLES.md**](READY-TO-COPY-EXAMPLES.md).
+
+### 1. Extreme performance optimization
 
 ```text
-/be-delusional full Focus on Rust performance, memory efficiency, concurrency, binary size, and Apple Silicon and Intel compatibility. Preserve features and support for both architectures. Establish baselines and prove improvements with reproducible tests and benchmarks.
+/be-delusional execute Make this application up to 100x faster where technically achievable. Profile actual workloads, optimize measured bottlenecks, preserve behavior and report reproducible before/after latency, CPU and memory results.
 ```
 
-Inspect allocations, hot paths, async/threading, I/O, binary size and platform-specific differences. Verify architecture-specific builds when toolchains or test hardware are available; report any unverified platforms.
-
-### 2. E-commerce platform optimization
+### 2. Radical codebase simplification
 
 ```text
-/be-delusional full Focus on database queries, checkout performance, caching, API latency, payment security and high concurrency. Preserve customer data, checkout behavior, payment integrity and production compatibility. Measure P50/P95/P99 latency and database load.
+/be-delusional execute Eliminate verified dead code, duplicated logic, unnecessary dependencies and redundant abstractions. Aim for up to 50% less unnecessary handwritten production code while preserving public APIs, readability, tests and existing functionality. Measure code reduction consistently.
 ```
 
-### 3. Security and reliability
+### 3. Historical regression tests
 
 ```text
-/be-delusional execute Audit and fix security vulnerabilities, race conditions, memory leaks, data integrity issues and failure recovery. Add regression tests for confirmed problems. Do not run destructive operations or change production infrastructure without approval.
+/be-delusional execute Review available Git history and bug fixes. Convert each discoverable reproducible bug into regression tests, add property-based tests where appropriate, and provide a bug-to-test traceability report.
 ```
 
-### 4. Continuous codebase improvement
+### 4. Formal invariants
 
 ```text
-/be-delusional full Challenge every existing architectural decision. Continue improving until further changes are not justified by measurable evidence. Preserve behavior, document tradeoffs, and stop at explicit approval boundaries.
+/be-delusional execute Discover hidden invariants in authorization, financial calculations, concurrency and persistent state. Formally prove them where practical or find counterexamples using tests, fuzzing and analysis. Label results proven, tested, violated or unverified.
 ```
 
-### 5. WordPress / WooCommerce
+### 5. Security and reliability
 
 ```text
-/be-delusional plan Analyze WordPress/WooCommerce application performance: PHP execution, database indexes, slow queries, background jobs, caching, plugin interactions and checkout. Propose a benchmark-driven plan without modifying production.
+/be-delusional execute Audit and fix verified security vulnerabilities, race conditions, resource leaks, data integrity risks and failure recovery weaknesses. Add tests and preserve all security guarantees. Do not perform destructive or production operations without approval.
 ```
 
-### 6. Next.js and backend APIs
+### 6. Extreme scalability
 
 ```text
-/be-delusional execute Optimize server-side rendering, API latency, duplicated fetches, database access and memory usage. Preserve SEO, routing, authentication and response contracts. Compare representative production-like workloads locally.
+/be-delusional execute Optimize this system for up to 100x its current sustainable workload, if technically achievable. Measure concurrency, throughput, P50/P95/P99 latency, errors, CPU, memory, pool utilization, backpressure and cost. Implement and verify changes with bounded tests in isolated authorized environments. Do not stress production or claim unverified gains.
 ```
 
-### 7. Desktop apps
+### 7. All six modules — complete optimization
 
 ```text
-/be-delusional execute Investigate startup speed, scrolling responsiveness, background scan performance, memory growth, large-file handling and cancellation. Keep the desktop interface responsive and preserve platform compatibility.
+/be-delusional full Apply the complete Extreme Software Engineering Optimization framework across the repository. Baseline, test, simplify, optimize, harden, scale and report verified results. Preserve behavior, compatibility, security and user changes, and stop at approval boundaries.
 ```
 
-### 8. Historical bug elimination
-
-```text
-/be-delusional execute Review accessible Git history and existing tests. Turn each discoverable historical bug into a regression test, and use property-based tests when suitable. Produce a bug-to-test traceability report.
-```
-
-### 9. Remove unnecessary complexity
-
-```text
-/be-delusional execute Simplify redundant abstractions, dead code and duplicate implementations. Target a meaningful reduction in handwritten production code while preserving readability, public APIs and all existing functionality. Report before-and-after LOC using identical counting rules.
-```
-
-### 10. Invariants and correctness
-
-```text
-/be-delusional execute Discover implicit invariants in authentication, financial calculations, concurrency and persistent state. Prove them where practical or find counterexamples, and clearly distinguish formal proof from test evidence.
-```
+For **detailed plan and execute commands for every module**, plus specialized Rust, WooCommerce, Next.js and high-concurrency e-commerce prompts, use [READY-TO-COPY-EXAMPLES.md](READY-TO-COPY-EXAMPLES.md).
 
 ## Six engineering modules
 
-| Module | Reference file | Engineering objective |
-| --- | --- | --- |
-| Extreme performance | [`01-performance-optimization.md`](be-delusional/references/01-performance-optimization.md) | Up to 100× faster under **measured** representative workloads |
-| Radical simplification | [`02-codebase-simplification.md`](be-delusional/references/02-codebase-simplification.md) | Up to 50% reduction in **unnecessary handwritten production** code |
-| Historical regression tests | [`03-historical-bug-testing.md`](be-delusional/references/03-historical-bug-testing.md) | Trace discoverable past bugs to automated tests |
-| Formal invariants | [`04-formal-invariants.md`](be-delusional/references/04-formal-invariants.md) | Prove an invariant when possible, or find counterexamples |
-| Security / reliability | [`05-security-reliability.md`](be-delusional/references/05-security-reliability.md) | Identify and mitigate production risks |
-| Scalability | [`06-scalability.md`](be-delusional/references/06-scalability.md) | Up to 100× sustainable workload where technically justified |
+| Module | Reference file | Objective | Ready-to-copy commands |
+| --- | --- | --- | --- |
+| Extreme performance | [01-performance-optimization.md](be-delusional/references/01-performance-optimization.md) | Up to 100× faster under measured workloads | [Examples §1](READY-TO-COPY-EXAMPLES.md#1-extreme-performance-optimization) |
+| Radical simplification | [02-codebase-simplification.md](be-delusional/references/02-codebase-simplification.md) | Up to 50% less unnecessary handwritten production code | [Examples §2](READY-TO-COPY-EXAMPLES.md#2-radical-codebase-simplification) |
+| Historical regression tests | [03-historical-bug-testing.md](be-delusional/references/03-historical-bug-testing.md) | Regression coverage for historical bugs | [Examples §3](READY-TO-COPY-EXAMPLES.md#3-historical-regression-tests-and-property-based-testing) |
+| Formal invariants | [04-formal-invariants.md](be-delusional/references/04-formal-invariants.md) | Verify invariants or find counterexamples | [Examples §4](READY-TO-COPY-EXAMPLES.md#4-formal-invariants-and-correctness) |
+| Security / reliability | [05-security-reliability.md](be-delusional/references/05-security-reliability.md) | Verified production hardening | [Examples §5](READY-TO-COPY-EXAMPLES.md#5-security-and-reliability) |
+| Scalability | [06-scalability.md](be-delusional/references/06-scalability.md) | Up to 100× sustainable workload where justified | [Examples §6](READY-TO-COPY-EXAMPLES.md#6-extreme-scalability) |
 
-The unified master prompt is in [`07-master-prompt.md`](be-delusional/references/07-master-prompt.md). `full` reads all six modules; `execute` focuses on relevant modules; `plan` uses the relevant instructions to produce a reviewed proposal. The skill implementation in [`SKILL.md`](be-delusional/SKILL.md) governs authorization, sequencing and stopping criteria.
+The [master framework](be-delusional/references/07-master-prompt.md) and [SKILL.md](be-delusional/SKILL.md) govern how the modules are applied. The latter defines modes, safety boundaries and stopping conditions.
 
-## How the skill works
+## Engineering workflow
 
-### The six-question challenge
+For each opportunity, identify the **tame ceiling**, **order-of-magnitude lever**, **hard invariant**, **proof bar**, **risk boundary** and **stopping condition**.
 
-For each major improvement, Claude should articulate:
+1. **Understand and baseline:** inspect project, tests, Git history and representative measurements.
+2. **Protect behavior:** identify critical invariants and historical bugs, add regression/property tests.
+3. **Simplify:** remove proven unnecessary code and dependencies without changing behavior.
+4. **Optimize:** profile and improve the most important measurable bottlenecks.
+5. **Harden and scale:** review security, failure recovery and sustainable isolated load capacity.
+6. **Verify and iterate:** run real tests and repeat until further improvement is unjustified or blocked.
+7. **Report:** changed files, commands, before/after metrics, proof status, regressions, risks and rollback guidance.
 
-1. **Tame ceiling:** What modest improvement would a conventional approach settle for?
-2. **Order-of-magnitude lever:** What structural or algorithmic change could produce much greater gains?
-3. **Hard invariant:** Which behavior, compatibility, data integrity or security guarantee must not break?
-4. **Proof bar:** What tests, reproducible benchmarks, or verification evidence will prove success?
-5. **Risk boundary:** Which actions require explicit approval?
-6. **Stopping condition:** When are the gains no longer justified or the task blocked?
+Always distinguish **measured**, **projected**, **unverified**, **blocked** and **not applicable** findings.
 
-### Full-mode execution sequence
+## Permissions and safety
 
-1. **Inspect and baseline:** Repository guidance, Git status/history, critical flows, existing tests, baseline measurements.
-2. **Build a safety net:** Invariants, regression and property tests; immediately prioritize critical security issues.
-3. **Simplify:** Remove proven dead/duplicate code without erasing features.
-4. **Optimize:** Profile representative workflows and address measurable bottlenecks.
-5. **Harden and scale:** Audit security, concurrency, failure recovery and bounded load behavior.
-6. **Verify and iterate:** Repeat until criteria are met, gains no longer justify risk, or approval is needed.
-7. **Report:** Measurements, files changed, tests performed, limitations and next steps.
+The skill does **not** bypass Claude Code permissions. Explicit authorization is needed for destructive operations, irreversible migrations, production deployment, remote pushes, breaking public contracts, major dependencies/platform changes, material external costs or production/third-party load testing.
 
-### What a good final report contains
+Never fabricate measurements, suppress errors, remove features to inflate LOC reduction, weaken tests, expose credentials or silently overwrite unrelated work. Use sanitized data and bounded load tests in isolated environments.
 
-| Area | Evidence to expect |
-| --- | --- |
-| Benchmark | Before/after values, reproducible commands, hardware/environment, workloads |
-| Correctness | Tests run, actual outcomes, any failures or omissions |
-| Code reduction | Comparable LOC metrics; exclusions for generated/vendor/test code |
-| Security | Findings, severity, mitigation, unresolved risks |
-| Historical bugs | Bug → regression/property test mapping |
-| Invariants | Explicit labels: proven, tested, violated, unverified |
-| Scalability | Measured capacity vs projections; load-test conditions |
-| Scope | Changed files, compatibility impact, rollback considerations |
+## Update or uninstall
 
-Use the labels **measured**, **projected**, **unverified**, **blocked**, and **not applicable**. A plausible estimate is not a benchmark.
-
-## Safe use and approval boundaries
-
-The skill never authorizes unlimited file edits or system access. Your Claude Code permission settings remain in effect. For `execute` and `full`, the skill specifically requires approval before destructive operations, irreversible schema migrations, production deployments, Git pushes, public contract changes, major dependency/platform changes, material external costs, or load-testing a live/third-party service.
-
-Additional safeguards:
-
-- Preserve unrelated local changes and existing business requirements.
-- Never disable security checks, weaken tests or fabricate measurements.
-- Use isolated, synthetic or sanitized environments for testing sensitive workloads.
-- Never stress production systems without explicit permission.
-- Report missing tools, inaccessible history, unmeasured platforms and incomplete validation.
-
-**Recommendation:** Run `plan` first on production-facing systems, then use a narrowly scoped `execute` task in a test branch before attempting `full`.
-
-## Updating and uninstalling
-
-### Update from GitHub (macOS / Linux)
-
-To receive newer instructions, update a local clone and refresh the global skill:
+From an existing clone:
 
 ```bash
 cd /path/to/cloned/be-delusional
 git pull --ff-only
-
-# Preserve the previously installed version.
 if [ -d ~/.claude/skills/be-delusional ]; then
   mv ~/.claude/skills/be-delusional \
     "$HOME/.claude/skills/be-delusional-backup-$(date +%Y%m%d-%H%M%S)"
@@ -342,41 +223,31 @@ fi
 cp -R ./be-delusional ~/.claude/skills/
 ```
 
-Replace `/path/to/cloned/be-delusional` with your actual cloned repository. Review the changed files before running an updated third-party skill.
-
-### Uninstall global skill
+To uninstall only the global skill (not your source code):
 
 ```bash
 rm -rf "$HOME/.claude/skills/be-delusional"
 ```
 
-This removes only the global skill folder at the exact named path; it does **not** remove the GitHub checkout, project code, or backups. For a project-specific install, remove `<project>/.claude/skills/be-delusional` instead after checking the path.
+Review upstream changes before updating a skill.
 
 ## Troubleshooting
 
-**`/be-delusional` is not recognized** — Confirm you are using Claude Code, not just a regular terminal or chat interface; check the `SKILL.md` path; restart Claude Code or reopen the project.
+- **Command not shown:** reopen Claude Code and verify `~/.claude/skills/be-delusional/SKILL.md` or the project-local equivalent.
+- **Missing references:** copy the whole skill directory, including `references/`.
+- **Plan only:** specify `execute` or `full` if you want in-scope code edits.
+- **Permission prompt:** expected for operations outside the authorized scope.
+- **No 100× improvement:** this is a stretch target; use measured evidence instead of promised outcomes.
+- **Windows/macOS cross-platform untested:** report platforms separately and mark unexecuted validation as unverified.
 
-**The skill appears but cannot find the master prompt** — Copy the entire `be-delusional/` skill directory including `references/`, not only `SKILL.md`.
-
-**`git: command not found`** — Install Git or use **Code → Download ZIP**.
-
-**`destination exists` or an old skill remains** — Back up and move the old `~/.claude/skills/be-delusional` directory, then copy the new one. Avoid merging folders with stale reference files.
-
-**Claude creates a plan but does not edit code** — You likely invoked `plan` (or omitted the mode, which defaults to `plan`). Use `execute` with a specific objective or `full` with an appropriate scope.
-
-**Claude asks for permission** — Expected for actions beyond the configured permission scope. Explicitly authorize only operations you understand and intend.
-
-**No performance gains shown** — Representative benchmarks may be missing, the task may be blocked, or the architecture may already be near the measured limit. Ask Claude to document the measurement setup and bottleneck evidence rather than promising a particular multiplier.
-
-**Cross-platform compatibility not verified** — Actual validation may require each target architecture or compatible cross-compilation/test environments. An untested platform must be marked unverified.
-
-## Repository layout
+## File structure
 
 ```text
-be-delusional/                   # GitHub repository root
-├── README.md                     # This installation and usage guide
-└── be-delusional/                # Claude Code skill folder (copy this)
-    ├── SKILL.md                  # Skill entry point, modes and safety rules
+be-delusional/                   # GitHub repository
+├── README.md                     # Installation and quick examples
+├── READY-TO-COPY-EXAMPLES.md     # Full examples for all six modules
+└── be-delusional/                # Skill to install
+    ├── SKILL.md
     └── references/
         ├── 00-original-text.md
         ├── 01-performance-optimization.md
@@ -388,12 +259,8 @@ be-delusional/                   # GitHub repository root
         └── 07-master-prompt.md
 ```
 
-## Limitations
+## Attribution and limits
 
-This is a **prompt/instruction skill**, not a guarantee of autonomous software optimization. Actual results depend on Claude Code capabilities and permissions, available repository history, build/test dependencies, access to representative workloads, and hardware/test infrastructure. Ambitious numerical targets must be validated, and formal proofs require suitable verification techniques.
+This is an expanded adaptation of engineering ideas shown in a social-media screenshot, not the original third-party `/be-delusional` implementation. Results depend on accessible code, tools, permissions, test hardware and evidence. Formal proof requires appropriate verification; tests alone are not formal proofs.
 
-The framework expands on the four ideas shown in a social-media screenshot; it is **not** the original third-party `/be-delusional` implementation. It has not been independently runtime-tested or benchmarked against every supported repository type.
-
----
-
-**Contributions:** Issues and pull requests are welcome at [kevin25/be-delusional](https://github.com/kevin25/be-delusional). Please include reproducible steps, environment details and benchmark evidence for reported bugs or performance claims.
+Contributions are welcome at [kevin25/be-delusional](https://github.com/kevin25/be-delusional).
